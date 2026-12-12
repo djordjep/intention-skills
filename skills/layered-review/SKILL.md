@@ -36,7 +36,7 @@ Do not run all 20 cells on a trivial diff:
 ## Step 3: Enforce model separation & Parnas context isolation
 
 1. **Prefer a configured external harness / independent model router first:**
-   - If the repo provides a review command (e.g., `npm run review`, `harness/review`) or external model env vars (`REVIEW_BASE_URL`, `REVIEW_MODEL`, `REVIEW_SECURITY_MODEL`) pointing to a **different vendor/model than the builder** (and specialized security/reasoning models for the `Security` lens), execute that runner so generator ≠ reviewer separation is real.
+   - If the repo provides a review command (e.g., `npm run review`, `harness/review`) or external model env vars (`REVIEW_BASE_URL`, `REVIEW_API_KEY`, `GENERATOR_FAMILY` / `GENERATOR_MODEL`, `REVIEW_MODEL=auto` or pinned seats) pointing to a **different vendor/family than the builder** (using a 24h-cached 3-tier mid-to-top selector over `GET /models` for `leaf_fast`, `general`, and `security_deep`, with cell checkpointing and per-box spend telemetry), execute that runner so generator ≠ reviewer separation is real and self-review refuses before any network call.
 2. **Subagent fallback (when running purely inside an IDE/CLI agent):**
    - Spawn fresh, isolated review subagents **per layer slice** — passing **only** the file/contract/trace slice listed in [matrix-reference.md](matrix-reference.md) and **zero builder chat history**.
    - Explicitly note in the output header if subagents ran on the host IDE's model rather than a separate vendor/specialized security model (`model_independence: "same-host-isolated-context"`).
@@ -45,8 +45,8 @@ Do not run all 20 cells on a trivial diff:
 
 ## Step 4: Deduplicate, classify action, and cap at 3 rounds
 
-- Merge findings hitting the same `file:line` across multiple lenses (multi-lens overlap = **high-confidence blocker**).
-- Tag every non-passing finding with one of two exits only:
+- Deduplicate upward restatements at their originating `(layer, file/symbol)` cell while keeping independent same-layer cross-lens overlap as a **high-confidence blocker**.
+- Tag every non-passing finding with one of two exits only (`PASS` cells may carry `CONFORM_LOCALLY` warnings/notes; reserve `ESCALATE` strictly for cells with at least one `warning` or `blocker` tagged `ESCALATE_LAYER_0`, and never re-escalate mechanisms explicitly excluded in `#Non-Goals` unless a `Current BDR` is violated):
   - `CONFORM_LOCALLY` — implementation bug or rule drift fixable inside Layers 1–4.
   - `ESCALATE_LAYER_0` — genuine conflict requiring a human decision to update `intention/NNN-*`, `BDR.md`, or `adr/`.
 - **3-round cap:** Never run more than 3 automated fix-and-re-review cycles on the same diff; escalate unresolved friction to the human author.

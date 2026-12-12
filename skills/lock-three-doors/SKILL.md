@@ -48,6 +48,6 @@ Promote the trigger condition into the **purpose-scoped catalog that matches the
 
 *(If the bug was a pure internal calculation typo with zero cross-feature applicability, say so explicitly rather than inventing artificial catalog bloat — propose Doors 1 & 2 and confirm skipping Door 3 with the user.)*
 
-## Step 3: Verify all three doors
+## Step 3: Verify all three doors (including pre-fix replay proof)
 
-Run the regression test, the new Layer-1 linter/budget check, and the catalog test suite so all three doors are proven green before finishing.
+Save a reverse `pre-fix.patch` alongside the incident record (`incidents/INC-NNN-slug/pre-fix.patch`) when practical: replay it in an isolated scratch tree to prove Door 1 fails when run alone and Doors 2 & 3 fail on the unfixed code, then verify `HEAD` passes the regression test, the Layer-1 linter/budget check, and the catalog test suite.

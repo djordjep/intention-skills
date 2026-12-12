@@ -4,12 +4,12 @@
 
 | Layer | Allowed input to reviewer | Explicitly excluded |
 |---|---|---|
-| **0 · Intent** | Active `intention/NNN-*.{html,md}` (`#goals`, `#non-goals`, `#constraints`, `#journeys`) or ticket + diff file/route summary + `BDR.md` (`Current`). | Builder chat transcript, unrelated module bodies. |
-| **1 · Form** | Deterministic compilers, typecheckers, linters, token/CSS gates, secret scanners (0 LLM tokens). | LLM opinion on settled formatting/lints. |
-| **2 · Local** | Changed function/module body + its direct types/contract + its unit test. | Routing tables, other modules, `BDR.md` debates, builder chat. |
-| **3 · Wiring** | Changed public interfaces, DTO/OpenAPI/GraphQL schemas, DB migrations, caller signatures, upward 1-line facts from Layer 2, `adr/` + `BDR.md` (`Current`). | Internal function bodies of leaf modules. |
-| **4 · Runtime** | `.logs/runs/<correlation_id>.jsonl` spans (SQL counts, durations, retries, errors) + Playwright/CDP DOM geometry & CPU/memory digest (if UI exists). | Speculative guesses when no runtime trace was captured (`UNVERIFIED`). |
-| **5 · Use** | Active `intention/NNN-*` (`#journeys`), E2E & active catalog results (`misuse/`, `owasp/`, `ops-and-docs/`), touched `README.md`/CLI docs. | Internal implementation rationalizations. |
+| **0 · Intent** | Active `intention/NNN-*.{html,md}` (`#goals`, `#non-goals`, `#constraints`, `#journeys`) or ticket + diff file/route summary + `BDR.md` (`Current` + `Open` + `Superseded`) + upward summaries from L2–L5. | Builder chat transcript, module source bodies. |
+| **1 · Form** | Deterministic compilers, typecheckers, linters, token/CSS gates, gitignore-aware secret scanners (0 LLM tokens). | LLM opinion on settled formatting/lints. |
+| **2 · Local** | 1-line declared runtime/language target (`engines`) + changed function/module body + its direct types/contract + its unit test (+ file `git log` on History). | Routing tables, other modules, `BDR.md` debates, builder chat. |
+| **3 · Wiring** | Full multi-line exported signatures/unions, DTO/OpenAPI/GraphQL schemas, DB migrations, active intention `#Constraints` & `#Non-Goals`, upward 1-line facts from Layer 2, `adr/` + `BDR.md` (`Current`). | Internal function bodies of leaf modules. |
+| **4 · Runtime** | `.logs/runs/<correlation_id>.jsonl` spans (SQL counts, durations, retries, served & upstream HTTP status histograms, `run` signature) + active intention `#Constraints` & `#Non-Goals` + Playwright/CDP digest. | Application source code; speculative guesses when no runtime trace was captured (`UNVERIFIED`). |
+| **5 · Use** | Active `intention/NNN-*` (`#journeys` + `#non-goals`), E2E & active catalog results (`misuse/`, `owasp/`, `ops-and-docs/`), touched `README.md`/CLI docs. | Internal implementation rationalizations. |
 
 ## 2. The Layers × Lenses questions
 
@@ -17,8 +17,8 @@
 |---|---|---|---|---|
 | **1 · Form** | Parses, typechecks, passes linters? | Secrets, unsafe eval/SQL string concat, banned APIs? | Reintroduces a banned legacy pattern? | Diff small and isolated enough to revert? |
 | **2 · Local** | Matches contract, nulls, off-by-one, local loop cost? | Validates untrusted input and fails closed? | Undoes an earlier regression fix (`Intention:`/`BDR-` header)? | Mutates persisted state irreversibly? |
-| **3 · Wiring** | Callers' assumptions and DTO schemas still hold? | Every trust/tenant boundary authenticated & authorized? | Violates an active `BDR-NNN` or `ADR-NNN`? | Backward-compatible across rolling deploy? |
-| **4 · Runtime** | Races, N+1 queries, silent retries, missing timeouts, DOM clipping? | Resource exhaustion, missing rate limits, secrets in `.jsonl` logs? | Repeats a known incident pattern? | Kill-switchable via config/flag without redeploy? |
+| **3 · Wiring** | Callers' assumptions and DTO schemas still hold? | Every trust/tenant boundary authenticated & authorized? | Violates an active `BDR-NNN` or `ADR-NNN`? | Cross-process state durable in shared storage; backward-compatible across declared cutover? |
+| **4 · Runtime** | Races, N+1 queries, silent retries, missing timeouts, DOM clipping? | Resource exhaustion, missing rate limits, secrets in `.jsonl` logs? | Repeats a known incident pattern? | Rollback/disable safe via config, flag, or the rollback path declared in `#Constraints` / `#Non-Goals`? |
 | **5 · Use** | All `#journeys` and `README.md` commands work end to end? | Cross-tenant ID swap (`owasp/`) or hostile state (`misuse/`) blocked? | Breaks external integrations or user habits? | Clean user state recovery after rollback? |
 
 ## 3. Output report shape
